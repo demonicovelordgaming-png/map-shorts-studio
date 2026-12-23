@@ -1,0 +1,4 @@
+interface:
+  display_name: "Map Shorts Studio"
+  short_description: "Write, animate and test original geography comedy Shorts"
+  default_prompt: "Use $map-shorts-studio to turn my geography premise into a loopable vertical short with a clear visual payoff."
