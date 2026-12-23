@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Map Shorts Studio • Motion proof</title>
+<style>
+*{box-sizing:border-box}body{font:16px system-ui;color:#f5f4ea;background:#101d28;margin:0;min-height:100svh;display:grid;place-items:center}
+main{display:flex;gap:clamp(22px,5vw,86px);align-items:center;padding:22px}
+canvas{display:block;height:min(90svh,140vw);width:auto;box-shadow:0 16px 66px #0007;border-radius:10px}
+section{width:min(360px,88vw)} h1{font-size:clamp(24px,3vw,40px);letter-spacing:-.045em;line-height:1.05;margin:12px 0 26px}
+small,output{font:600 13px monospace;letter-spacing:.05em;color:#80e5d3}p{color:#bbcbd4;line-height:1.5}
+button,select{border:1px solid #516674;background:#203341;padding:10px 13px;border-radius:7px;color:inherit;font:inherit;cursor:pointer}
+button:first-child{color:#102536;background:#ffda4b;border-color:transparent;min-width:86px;font-weight:bold}
+input{accent-color:#ffda4b}input[type=range]{width:100%;margin:22px 0}
+div{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+@media(max-width:710px){main{flex-direction:column;padding:14px;gap:12px}canvas{height:56svh}h1,small,p{display:none}input[type=range]{margin:8px 0}div{margin:6px 0}}
+</style>
+<main><canvas id="film" width="540" height="960" aria-label="Animated map preview"></canvas>
+<section><small>MAP SHORTS STUDIO / SILENT PROOF</small><h1>Can you follow the joke on mute?</h1>
+<output id="status"></output><input id="scrub" aria-label="Frame" type="range" min="0" value="0">
+<div><button id="play">Play</button><button id="prev" aria-label="Previous frame">←</button><button id="next" aria-label="Next frame">→</button><button id="join">Loop ending</button></div>
+<div><select id="hook" aria-label="Opening"><option value="A">Opening A</option><option value="B">Opening B</option></select><label><input id="captions" type="checkbox" checked> Captions</label></div>
+<p>Space to play. Step across the cut with the arrows. Switch off captions and try to name the victim and the trick. This preview is silent. Render to check audio.</p></section></main>
+<script src="borders.js"></script><script src="stage.js"></script><script src="timeline.js"></script><script src="scene.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+const N=story.frames, fps=story.fps, span=Math.min(fps*2,Math.floor(N/2));
+const render=makeFilm(el('film'),story);
+let f=0, playing=false, seam=false, epoch=0, start=0;
+el('scrub').max=N-1;
+function show(k){
+  f=(k%N+N)%N;
+  render(f,el('hook').value,el('captions').checked);
+  el('scrub').value=f;
+  el('status').value='F'+f+' / '+(N-1)+'   '+(f/fps).toFixed(3)+' s   '+(seam?'JOIN':'SILENT');
+}
+function run(on,wrap=false){
+  playing=on;seam=wrap;
+  el('play').textContent=on?'Pause':'Play';
+  epoch=performance.now();start=f;
+}
+function tick(now) {
+  if(playing){
+    const n=Math.max(0,Math.floor((now-epoch)*fps/1000));
+    const k=seam?N-span+n%(2*span):start+n;
+    if(k%N!==f)show(k);
+  }
+  requestAnimationFrame(tick);
+}
+el('play').onclick=()=>{run(!playing);show(f)};
+el('prev').onclick=()=>{run(false);show(f-1)};
+el('next').onclick=()=>{run(false);show(f+1)};
+el('join').onclick=()=>{run(true,true);show(N-span)};
+el('scrub').oninput=e=>{run(false);show(+e.target.value)};
+el('hook').onchange=()=>{run(false);show(0)};
+el('captions').onchange=()=>show(f);
+document.onkeydown=e=>{
+  if(e.target.matches('input,select')||e.altKey||e.ctrlKey||e.metaKey)return;
+  const id={' ':'play',ArrowLeft:'prev',ArrowRight:'next'}[e.key];
+  if(id){e.preventDefault();el(id).click()}
+};
+show(0);requestAnimationFrame(tick);
+</script></html>
