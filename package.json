@@ -1,0 +1,19 @@
+{
+  "name": "map-shorts-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local character animation and review tools for vertical map stories",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/contract.test.cjs",
+    "draft": "node scripts/render.cjs --draft",
+    "render": "node scripts/render.cjs",
+    "check": "node scripts/check.cjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.65.1"
+  }
+}

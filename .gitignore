@@ -1,0 +1,11 @@
+node_modules/
+out/
+*.log
+*.wav
+*.mp3
+*.m4a
+*.mp4
+.env*
+.DS_Store
+Thumbs.db
+__pycache__/
